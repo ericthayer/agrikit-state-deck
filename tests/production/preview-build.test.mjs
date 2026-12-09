@@ -28,3 +28,11 @@ test('deck preview local assets resolve from the published output', () => {
   assert.ok(resources.length > 0, 'Deck must reference emitted local media');
   for (const url of resources) localFile(url, owner, DIST);
 });
+
+test('deck preview ships without speaker notes', () => {
+  const html = read(join(DIST, 'deck/index.html'));
+
+  assert.ok(!/class="deck-notes"/.test(html), 'Speaker note blocks must not be published');
+  assert.ok(!html.includes('Hi everyone, thanks for making time'), 'Slide 1 script must not be published');
+  assert.match(html, /data-deck-notes-panel/, 'Notes panel shell stays so the controller boots');
+});

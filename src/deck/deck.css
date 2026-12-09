@@ -752,6 +752,10 @@ html[data-deck] body {
 .deck-notes {
   display: none;
 }
+[data-deck-notes][hidden],
+[data-deck-notes-hint][hidden] {
+  display: none;
+}
 .deck.is-notes .deck-slide {
   bottom: 34vh;
 }

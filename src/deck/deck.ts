@@ -13,6 +13,7 @@ interface DeckElements {
   live: HTMLElement;
   notesPanel: HTMLElement;
   notesToggle: HTMLButtonElement;
+  notesHint: HTMLElement;
   prev: HTMLButtonElement;
   next: HTMLButtonElement;
 }
@@ -73,11 +74,14 @@ function boot(): void {
     live: query(document, '[data-deck-live]'),
     notesPanel: query(document, '[data-deck-notes-panel]'),
     notesToggle: query(document, '[data-deck-notes]'),
+    notesHint: query(document, '[data-deck-notes-hint]'),
     prev: query(document, '[data-deck-prev]'),
     next: query(document, '[data-deck-next]'),
   };
 
   const total = els.slides.length;
+  // The public build strips speaker notes from the HTML; without them the notes UI stays off.
+  const hasNotes = els.slides.some(slide => slide.querySelector('.deck-notes'));
   let current = -1;
   let startedAt: number | null = null;
 
@@ -118,6 +122,7 @@ function boot(): void {
   }
 
   function setNotes(on: boolean): void {
+    if (!hasNotes) return;
     els.root.classList.toggle('is-notes', on);
     els.notesPanel.hidden = !on;
     els.notesToggle.setAttribute('aria-pressed', String(on));
@@ -190,6 +195,8 @@ function boot(): void {
   window.addEventListener('hashchange', () => show(indexFromHash(total)));
   window.setInterval(tick, 1000);
 
+  els.notesToggle.hidden = !hasNotes;
+  els.notesHint.hidden = !hasNotes;
   setNotes(readNotesPreference());
   show(indexFromHash(total), false);
 }

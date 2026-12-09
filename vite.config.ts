@@ -33,9 +33,22 @@ function projectData(): Plugin {
   };
 }
 
+// The preview build is the public deck: remove speaker notes from the shipped HTML.
+// Hiding them in the UI is not enough, the text would still be in view-source.
+function stripSpeakerNotes(): Plugin {
+  return {
+    name: 'strip-speaker-notes',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: html => html.replace(/<aside\b[^>]*\bclass="deck-notes"[^>]*>[\s\S]*?<\/aside>/g, ''),
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
   appType: 'mpa',
-  plugins: [projectData()],
+  plugins: mode === 'preview' ? [projectData(), stripSpeakerNotes()] : [projectData()],
   server: { host: '127.0.0.1', port: 5180, strictPort: true, open: '/deck/' },
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },
   build: {
