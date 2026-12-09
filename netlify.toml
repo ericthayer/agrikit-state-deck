@@ -6,3 +6,11 @@
 
 [build.environment]
   NODE_VERSION = "24"
+
+# Server-side redirect: the browser never renders the fallback index.html, so no flash.
+# force = true because index.html exists and would otherwise win.
+[[redirects]]
+  from = "/"
+  to = "/deck/"
+  status = 302
+  force = true

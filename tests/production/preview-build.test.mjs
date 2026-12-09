@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { join, relative, sep } from 'node:path';
 import { test } from 'node:test';
 import { DIST, filesUnder, htmlUrls, localFile, tags } from '../lib/site-files.mjs';
@@ -43,4 +44,12 @@ test('deck preview ships without the presenter pace clock', () => {
   assert.ok(!/data-deck-clock/.test(html), 'Pace clock element and hint must not be published');
   assert.ok(!/\bdata-at=/.test(html), 'Planned minute marks must not be published');
   assert.ok(!html.includes('clock</'), 'Clock key hint must not be published');
+});
+
+test('root redirects server-side so the fallback page never flashes', () => {
+  const toml = readFileSync(fileURLToPath(new URL('../../netlify.toml', import.meta.url)), 'utf8');
+  assert.match(toml, /\[\[redirects\]\]\s+from = "\/"\s+to = "\/deck\/"\s+status = 302\s+force = true/);
+
+  const root = read(join(DIST, 'index.html'));
+  assert.match(root, /main\s*\{[^}]*opacity:\s*0[^}]*animation:[^}]*3s/, 'Fallback link must stay hidden at first');
 });

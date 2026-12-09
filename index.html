@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="refresh" content="0; url=/deck/">
     <title>State of Agrikit | Deck</title>
+    <!-- Netlify redirects / to /deck/ before this file is served. This page is only the fallback for other hosts.
+         The link stays invisible for 3s so a normal redirect never flashes it, then appears if the redirect was blocked. -->
+    <style>
+      body { margin: 0; background: #005288; font-family: system-ui, sans-serif; }
+      main { padding: 2rem; opacity: 0; animation: reveal 0s 3s forwards; }
+      a { color: #ffffff; }
+      @keyframes reveal { to { opacity: 1; } }
+    </style>
   </head>
   <body>
     <main>
