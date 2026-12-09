@@ -36,3 +36,11 @@ test('deck preview ships without speaker notes', () => {
   assert.ok(!html.includes('Hi everyone, thanks for making time'), 'Slide 1 script must not be published');
   assert.match(html, /data-deck-notes-panel/, 'Notes panel shell stays so the controller boots');
 });
+
+test('deck preview ships without the presenter pace clock', () => {
+  const html = read(join(DIST, 'deck/index.html'));
+
+  assert.ok(!/data-deck-clock/.test(html), 'Pace clock element and hint must not be published');
+  assert.ok(!/\bdata-at=/.test(html), 'Planned minute marks must not be published');
+  assert.ok(!html.includes('clock</'), 'Clock key hint must not be published');
+});

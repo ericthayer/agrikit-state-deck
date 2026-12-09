@@ -33,22 +33,31 @@ function projectData(): Plugin {
   };
 }
 
-// The preview build is the public deck: remove speaker notes from the shipped HTML.
-// Hiding them in the UI is not enough, the text would still be in view-source.
-function stripSpeakerNotes(): Plugin {
+// The preview build is the public deck: remove presenter-only material from the shipped HTML.
+// Hiding it in the UI is not enough, the text would still be in view-source.
+const PRESENTER_ONLY: readonly RegExp[] = [
+  // Speaker notes (not the .deck-notes-panel shell the controller needs).
+  /<aside\b[^>]*\bclass="deck-notes"[^>]*>[\s\S]*?<\/aside>/g,
+  // Pace clock, its key hint, and the per-slide planned minute marks it reads.
+  /<span\b[^>]*\bdata-deck-clock(?![\w-])[^>]*>[^<]*<\/span\s*>/g,
+  /<span\b[^>]*\bdata-deck-clock-hint\b[^>]*>[\s\S]*?<\/span\s*>/g,
+  /\sdata-at="[^"]*"/g,
+];
+
+function stripPresenterOnly(): Plugin {
   return {
-    name: 'strip-speaker-notes',
+    name: 'strip-presenter-only',
     apply: 'build',
     transformIndexHtml: {
       order: 'post',
-      handler: html => html.replace(/<aside\b[^>]*\bclass="deck-notes"[^>]*>[\s\S]*?<\/aside>/g, ''),
+      handler: html => PRESENTER_ONLY.reduce((out, pattern) => out.replace(pattern, ''), html),
     },
   };
 }
 
 export default defineConfig(({ mode }) => ({
   appType: 'mpa',
-  plugins: mode === 'preview' ? [projectData(), stripSpeakerNotes()] : [projectData()],
+  plugins: mode === 'preview' ? [projectData(), stripPresenterOnly()] : [projectData()],
   server: { host: '127.0.0.1', port: 5180, strictPort: true, open: '/deck/' },
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },
   build: {

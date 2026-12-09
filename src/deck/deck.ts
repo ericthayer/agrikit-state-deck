@@ -8,7 +8,7 @@ interface DeckElements {
   slides: HTMLElement[];
   section: HTMLElement;
   count: HTMLElement;
-  clock: HTMLElement;
+  clock: HTMLElement | null;
   progress: HTMLElement;
   live: HTMLElement;
   notesPanel: HTMLElement;
@@ -69,7 +69,8 @@ function boot(): void {
     slides: Array.from(root.querySelectorAll<HTMLElement>('.deck-slide')),
     section: query(document, '[data-deck-section]'),
     count: query(document, '[data-deck-count]'),
-    clock: query(document, '[data-deck-clock]'),
+    // Absent in the public build, which ships without the presenter pace clock.
+    clock: document.querySelector<HTMLElement>('[data-deck-clock]'),
     progress: query(document, '[data-deck-progress]'),
     live: query(document, '[data-deck-live]'),
     notesPanel: query(document, '[data-deck-notes-panel]'),
@@ -134,6 +135,7 @@ function boot(): void {
   }
 
   function tick(): void {
+    if (!els.clock) return;
     const elapsed = startedAt === null ? 0 : (Date.now() - startedAt) / 1000;
     const plannedMinute = Number(els.slides[current]?.dataset.at ?? '0');
     const behind = startedAt !== null && elapsed > (plannedMinute + 1.5) * 60;
@@ -182,6 +184,7 @@ function boot(): void {
         break;
       case 't':
       case 'T':
+        if (!els.clock) break;
         startedAt = Date.now();
         tick();
         break;
